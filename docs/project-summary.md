@@ -17,6 +17,7 @@ It is a development and learning system, not a production identity platform or p
 | 5. Grounded answer generation | Local Ollama chat model receives authorized passages; API returns answer plus server-selected source references. Model installation is manual. |
 | 6. Frontend and security review | React/Vite sign-in, chat, citations, status page, read-only security probes, isolated synthetic fixtures, dataset validator, backend and frontend regression suites. |
 | 7. Retrieval relevance controls | Optional cosine-distance cutoff for semantic results and answer context, plus this project guide. Implementation is ready for review; verification is pending. |
+| 8. HR audit activity view | Bounded HR-only API and frontend page for recent sanitized audit metadata. Implementation is ready for review; verification is pending. |
 
 Each phase has a separate commit in Git. [ROADMAP.md](../ROADMAP.md) records current status and links to phase notes.
 
@@ -27,7 +28,7 @@ Each phase has a separate commit in Git. [ROADMAP.md](../ROADMAP.md) records cur
 3. **Sources:** Fictional employee and HR Markdown files live under `data/source/employee` and `data/source/hr`. Synthetic security fixtures are stored separately and are excluded from indexing.
 4. **Retrieval:** HR can rebuild the persistent local Chroma index. Ollama embeds document chunks and questions. Chroma filters by allowed access level before returning chunks. The optional Phase 7 distance cutoff can further narrow those results.
 5. **Generation:** The local Ollama chat model receives the question and authorized excerpts. System instructions treat excerpts as untrusted data. The API constructs citations separately from the model response.
-6. **Audit:** The backend appends minimal events to a local JSONL file. It is not a tamper-proof audit system and the frontend does not expose it.
+6. **Audit:** The backend appends minimal events to a local JSONL file. The HR-only endpoint reads a bounded tail and returns only recognized metadata fields. It is not a tamper-proof audit system.
 
 ## Main API routes
 
@@ -36,6 +37,7 @@ Each phase has a separate commit in Git. [ROADMAP.md](../ROADMAP.md) records cur
 - `POST /documents/index` — HR-only rebuild of the local vector collection.
 - `GET /documents/semantic-search?q=...` — role-filtered semantic results, optionally narrowed by the Phase 7 cosine-distance cutoff.
 - `POST /documents/answer` — retrieve authorized chunks, generate a local answer when matches remain, and return server-selected source metadata.
+- `GET /audit/events?limit=50` — HR-only access to at most 100 recent sanitized audit events; the raw log file is never returned.
 
 ## Local technology
 
@@ -62,10 +64,11 @@ Optional `RAGSHIELD_MAX_COSINE_DISTANCE` accepts a number from `0` to `2`. Leave
 - Prompt instructions and adversarial tests reduce risk but cannot prove model behavior safe.
 - The status page checks only `/health`; Ollama readiness and index state remain unknown.
 - The local audit file omits user content but is not tamper-proof. Uvicorn access logs can expose keyword query strings if enabled; the documented run command disables them.
+- The audit viewer is restricted by the backend HR token. The UI preference is not used for authorization, and the endpoint returns only an allowlisted set of fields.
 - The frontend security lab performs read-only requests and does not rebuild or mutate the index.
 
 ## Verification and remaining work
 
-Before release, rerun the backend tests, dataset validator, frontend tests, and production build. The previous Phase 6 run passed 28 pytest tests, 10 Vitest tests, dataset validation, and the frontend production build. Those results predate Phase 7 and do not verify the new cutoff.
+Before release, rerun the backend tests, dataset validator, frontend tests, and production build. The previous Phase 6 run passed 28 pytest tests, 10 Vitest tests, dataset validation, and the frontend production build. Those results predate Phases 7 and 8 and do not verify the cutoff or audit viewer.
 
-Phase 7 still needs regression coverage for configured and unset cutoffs, invalid values, and the answer path when all candidates are filtered. It also needs calibration with the actual local models. Other known gaps include browser accessibility review, model-dependent live adversarial evaluation, isolated end-to-end indirect-injection evaluation, production-grade identity, and durable/tamper-resistant auditing.
+Phases 7 and 8 still need regression coverage. Phase 7 needs configured and unset cutoffs, invalid values, and the answer path when candidates are filtered, plus calibration with the local models. Phase 8 needs tests for HR-only access, limits, newest-first ordering, malformed entries, and field allowlisting. Other known gaps include browser accessibility review, model-dependent live adversarial evaluation, isolated end-to-end indirect-injection evaluation, production-grade identity, and durable/tamper-resistant auditing.

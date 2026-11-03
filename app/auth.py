@@ -52,6 +52,6 @@ def require_hr(role: Role = Depends(require_role)) -> Role:
         record_event("auth_denied", role, "denied")
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="The HR role is required for document indexing.",
+            detail="The HR role is required for this action.",
         )
     return role

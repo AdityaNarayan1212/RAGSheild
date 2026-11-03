@@ -4,7 +4,7 @@ RAGShield is a learning project for building and testing a locally run, access-c
 
 ## Current status
 
-Phase 1 provides the FastAPI foundation. Phase 2 adds local bearer-token roles and keyword search over fictional employee and HR Markdown files. Phase 3 writes local JSON Lines audit events for searches and denied authentication attempts. Phase 4 adds local Ollama embeddings and a persistent Chroma vector index with role-filtered semantic retrieval. Phase 5 generates answers from authorized local passages and returns server-selected source references. Phase 6 adds a React/Vite interface, live read-only API probes, isolated synthetic security fixtures, and regression tests. Phase 7 adds an optional retrieval relevance cutoff and a project-wide guide. A successful health check only confirms that the API responds; it does not prove application security.
+Phase 1 provides the FastAPI foundation. Phase 2 adds local bearer-token roles and keyword search over fictional employee and HR Markdown files. Phase 3 writes local JSON Lines audit events for searches and denied authentication attempts. Phase 4 adds local Ollama embeddings and a persistent Chroma vector index with role-filtered semantic retrieval. Phase 5 generates answers from authorized local passages and returns server-selected source references. Phase 6 adds a React/Vite interface, live read-only API probes, isolated synthetic security fixtures, and regression tests. Phase 7 adds an optional retrieval relevance cutoff and a project-wide guide. Phase 8 adds an HR-authorized view of sanitized audit activity. A successful health check only confirms that the API responds; it does not prove application security.
 
 See [ROADMAP.md](ROADMAP.md) for delivered features, [docs/project-summary.md](docs/project-summary.md) for the complete project guide, and the phase notes under `docs/` for setup and boundaries.
 
@@ -96,6 +96,8 @@ Invoke-RestMethod -Uri 'http://127.0.0.1:8000/documents/search?q=leave' -Headers
 The tokens are local development credentials, not a production identity system. Keep any real values out of Git, and do not use the sample token values from tests outside testing.
 
 Audit events are appended to `logs/audit.jsonl` by default. Set `RAGSHIELD_AUDIT_LOG` to choose another local path. The `logs/` directory is excluded from Git. The recommended Uvicorn command disables access logging because its default request line includes keyword-search query strings.
+
+The frontend's **Audit trail** page requests up to 100 recent events from `GET /audit/events`. The backend requires the HR token and returns only timestamp, action, role, outcome, and result count; it never serves the raw log lines.
 
 To enable semantic search, install Ollama from <https://ollama.com/download>, then download the configured embedding model yourself:
 

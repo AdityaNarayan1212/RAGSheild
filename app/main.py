@@ -5,7 +5,7 @@ from typing import Annotated
 from fastapi import Depends, FastAPI, HTTPException, Query
 from pydantic import BaseModel, Field
 
-from app.audit import record_event
+from app.audit import read_recent_events, record_event
 from app.auth import Role, require_hr, require_role
 from app.config import APP_TITLE, HEALTH_STATUS, RetrievalConfigurationError
 from app.documents import SearchResult, search_documents
@@ -24,6 +24,15 @@ class AnswerRequest(BaseModel):
 def health_check() -> dict[str, str]:
     """Report that the API process is responding without exposing host details."""
     return {"status": HEALTH_STATUS}
+
+
+@app.get("/audit/events")
+def recent_audit_events(
+    role: Annotated[Role, Depends(require_hr)],
+    limit: Annotated[int, Query(ge=1, le=100)] = 50,
+) -> dict[str, object]:
+    """Return a bounded list of sanitized local audit metadata to HR."""
+    return {"events": read_recent_events(limit), "limit": limit}
 
 
 @app.get("/documents/search")

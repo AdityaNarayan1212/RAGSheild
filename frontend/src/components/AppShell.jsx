@@ -4,6 +4,7 @@ const pages = [
   { id: 'chat', label: 'Document chat', icon: '◈' },
   { id: 'security', label: 'Security lab', icon: '⌁' },
   { id: 'status', label: 'System status', icon: '◉' },
+  { id: 'audit', label: 'Audit trail', icon: '▤' },
 ]
 
 export default function AppShell({ page, onPageChange, rolePreference, onSignOut, children }) {
