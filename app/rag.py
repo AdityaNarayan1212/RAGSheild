@@ -2,6 +2,7 @@
 
 import hashlib
 import threading
+import uuid
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TypedDict
@@ -99,30 +100,36 @@ def rebuild_index() -> dict[str, int]:
 
         collection = collection_for_configured_path()
         existing = collection.get(include=["metadatas"])
-        if existing["ids"]:
-            collection.delete(ids=existing["ids"])
-
         if chunks:
+            generation = uuid.uuid4().hex
             ids = [
                 hashlib.sha256(
-                    f"{document.access_level}:{document.source}:{index}".encode("utf-8")
+                    f"{generation}:{document.access_level}:{document.source}:{index}".encode("utf-8")
                 ).hexdigest()
                 for document, index, _ in chunks
             ]
-            collection.upsert(
-                ids=ids,
-                embeddings=embeddings,
-                documents=[chunk for _, _, chunk in chunks],
-                metadatas=[
-                    {
-                        "title": document.title,
-                        "source": document.source,
-                        "access_level": document.access_level,
-                        "chunk_index": index,
-                    }
-                    for document, index, _ in chunks
-                ],
-            )
+            try:
+                collection.upsert(
+                    ids=ids,
+                    embeddings=embeddings,
+                    documents=[chunk for _, _, chunk in chunks],
+                    metadatas=[
+                        {
+                            "title": document.title,
+                            "source": document.source,
+                            "access_level": document.access_level,
+                            "chunk_index": index,
+                        }
+                        for document, index, _ in chunks
+                    ],
+                )
+            except Exception:
+                # A failed batch may have written some new IDs. Keep the old index.
+                collection.delete(ids=ids)
+                raise
+
+        if existing["ids"]:
+            collection.delete(ids=existing["ids"])
 
         return {
             "document_count": len(
@@ -137,12 +144,13 @@ def semantic_search(query: str, role: Role, limit: int) -> list[SemanticResult]:
     max_distance = get_max_cosine_distance()
     query_embedding = embed_texts([query])[0]
     allowed_levels = ["employee"] if role == "employee" else ["employee", "hr"]
-    result = collection_for_configured_path().query(
-        query_embeddings=[query_embedding],
-        n_results=limit,
-        where={"access_level": {"$in": allowed_levels}},
-        include=["documents", "metadatas", "distances"],
-    )
+    with _index_lock:
+        result = collection_for_configured_path().query(
+            query_embeddings=[query_embedding],
+            n_results=limit,
+            where={"access_level": {"$in": allowed_levels}},
+            include=["documents", "metadatas", "distances"],
+        )
 
     documents = result["documents"][0]
     metadatas = result["metadatas"][0]
@@ -159,7 +167,7 @@ def semantic_search(query: str, role: Role, limit: int) -> list[SemanticResult]:
                 "title": str(metadata.get("title", "Document")),
                 "source": Path(str(metadata.get("source", "unknown"))).name,
                 "access_level": level,
-                "snippet": str(document)[:320],
+                "snippet": str(document)[:MAX_CHUNK_CHARACTERS],
                 "distance": float(distance),
             }
         )

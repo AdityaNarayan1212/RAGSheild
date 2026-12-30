@@ -24,4 +24,4 @@ The Audit trail page fetches events using the current in-memory bearer token. It
 
 ## Review status
 
-Implementation is prepared for review. Automated tests, frontend build, and browser accessibility checks have not been run for this phase. Add regression coverage for authorization, limits, ordering, malformed records, and field allowlisting before treating the feature as verified.
+The December 31 review added regression coverage for authorization, limits, ordering, malformed records, field filtering, and retrieval cutoffs. The backend suite passed 31 tests, the dataset validator passed, the frontend suite passed 10 tests, and the production build passed. Browser accessibility checks remain outstanding.

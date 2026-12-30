@@ -22,6 +22,16 @@ def _audit_log_path() -> Path:
     return configured_path if configured_path.is_absolute() else PROJECT_ROOT / configured_path
 
 
+def _valid_timestamp(value: object) -> bool:
+    if not isinstance(value, str) or len(value) > 80:
+        return False
+    try:
+        parsed = datetime.fromisoformat(value)
+    except ValueError:
+        return False
+    return parsed.tzinfo is not None and parsed.utcoffset() is not None
+
+
 def record_event(
     action: Literal["auth_denied", "document_answer", "document_index", "document_search"],
     role: Role | Literal["unknown"],
@@ -80,8 +90,7 @@ def read_recent_events(limit: int) -> list[dict[str, object]]:
         outcome = event.get("outcome")
         result_count = event.get("result_count")
         if (
-            not isinstance(timestamp, str)
-            or len(timestamp) > 80
+            not _valid_timestamp(timestamp)
             or not isinstance(action, str)
             or action not in _AUDIT_ACTIONS
             or not isinstance(role, str)

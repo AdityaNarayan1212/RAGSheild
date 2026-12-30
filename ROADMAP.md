@@ -46,7 +46,7 @@ See [docs/phase-6.md](docs/phase-6.md) for implementation details, run commands,
 
 ### Phase 7 — Retrieval relevance controls and project guide
 
-**Status:** Implementation ready for review — 2026-11-03; verification pending
+**Status:** Implementation reviewed — 2026-12-31
 
 **Delivered:** Optional `RAGSHIELD_MAX_COSINE_DISTANCE` filtering is applied consistently to semantic search and answer context. The default is unset to preserve behavior until an operator calibrates a cutoff. Added a project-wide guide covering architecture, phases, operation, and remaining work.
 
@@ -54,7 +54,7 @@ See [docs/phase-7.md](docs/phase-7.md) for configuration and review notes, and [
 
 ### Phase 8 — HR audit activity view
 
-**Status:** Implementation ready for review — 2026-11-03; verification pending
+**Status:** Implementation reviewed — 2026-12-31
 
 **Delivered:** Added a bounded HR-only API for reading recent audit metadata and a frontend activity view. The response is limited to existing timestamp, action, role, outcome, and count fields; malformed entries and extra fields are ignored.
 

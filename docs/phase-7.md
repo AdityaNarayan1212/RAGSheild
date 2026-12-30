@@ -18,4 +18,4 @@ See [project-summary.md](project-summary.md) for the system overview, phase hist
 
 ## Review status
 
-Implementation is prepared for review. Automated tests and live model checks have not been run for this phase. Re-run the backend suite, dataset validator, frontend suite, and production build before treating this phase as verified. Model cutoff calibration requires the intended local Ollama embedding model and representative queries.
+The December 31 review ran the backend suite, dataset validator, frontend suite, and production build successfully. Regression coverage includes filtering a weak match and rejecting a nonfinite cutoff. Model cutoff calibration still requires the intended local Ollama embedding model and representative queries.

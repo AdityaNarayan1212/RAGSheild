@@ -185,11 +185,11 @@ The tests check the health response, token validation, keyword and vector-search
 
 The `.gitignore` excludes virtual environments, secrets, local ChromaDB data, logs, generated sensitive security-test data, and frontend build artifacts. It keeps `.env.example` and the synthetic fixture file available as documentation and test data.
 
-Keep phase work on a named branch. Phase 6 is prepared on `phase-6-ui-security-review`; publish that branch only after reviewing the commit:
+Phase 8 is published on `phase-8-hr-audit-view`. Review local changes before publishing additional work:
 
 ```powershell
 git status --short --branch
-git push -u origin phase-6-ui-security-review
+git log -5 --oneline --decorate
 ```
 
 ## How this connects to the future RAG pipeline

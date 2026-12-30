@@ -16,8 +16,8 @@ It is a development and learning system, not a production identity platform or p
 | 4. Semantic retrieval | Ollama embeddings, persistent local Chroma index, document chunking, HR-only indexing, role-filtered vector search. |
 | 5. Grounded answer generation | Local Ollama chat model receives authorized passages; API returns answer plus server-selected source references. Model installation is manual. |
 | 6. Frontend and security review | React/Vite sign-in, chat, citations, status page, read-only security probes, isolated synthetic fixtures, dataset validator, backend and frontend regression suites. |
-| 7. Retrieval relevance controls | Optional cosine-distance cutoff for semantic results and answer context, plus this project guide. Implementation is ready for review; verification is pending. |
-| 8. HR audit activity view | Bounded HR-only API and frontend page for recent sanitized audit metadata. Implementation is ready for review; verification is pending. |
+| 7. Retrieval relevance controls | Optional cosine-distance cutoff for semantic results and answer context, plus this project guide. |
+| 8. HR audit activity view | Bounded HR-only API and frontend page for recent sanitized audit metadata. |
 
 Each phase has a separate commit in Git. [ROADMAP.md](../ROADMAP.md) records current status and links to phase notes.
 
@@ -67,8 +67,14 @@ Optional `RAGSHIELD_MAX_COSINE_DISTANCE` accepts a number from `0` to `2`. Leave
 - The audit viewer is restricted by the backend HR token. The UI preference is not used for authorization, and the endpoint returns only an allowlisted set of fields.
 - The frontend security lab performs read-only requests and does not rebuild or mutate the index.
 
+## December 31 review
+
+The index now writes replacement entries with new IDs before deleting previous entries. A failed replacement write attempts to remove its new entries while retaining the previous IDs. Queries and rebuilds share a lock within one process. This does not provide atomic replacement across processes or recovery from a failure during cleanup.
+
+Audit reads now require a timestamp with a timezone. The backend suite passed 31 tests, dataset validation passed, the frontend suite passed 10 tests, and the production build passed. These checks use mocked model calls where applicable. The earlier handoff reports successful local model and browser checks.
+
 ## Verification and remaining work
 
-Before release, rerun the backend tests, dataset validator, frontend tests, and production build. The previous Phase 6 run passed 28 pytest tests, 10 Vitest tests, dataset validation, and the frontend production build. Those results predate Phases 7 and 8 and do not verify the cutoff or audit viewer.
+The December 31 review passed 31 backend tests, 10 frontend tests, dataset validation, and the production build. The earlier handoff reports successful local model and browser checks.
 
-Phases 7 and 8 still need regression coverage. Phase 7 needs configured and unset cutoffs, invalid values, and the answer path when candidates are filtered, plus calibration with the local models. Phase 8 needs tests for HR-only access, limits, newest-first ordering, malformed entries, and field allowlisting. Other known gaps include browser accessibility review, model-dependent live adversarial evaluation, isolated end-to-end indirect-injection evaluation, production-grade identity, and durable/tamper-resistant auditing.
+Remaining work includes calibration with the local embedding model, browser accessibility review, model-dependent live adversarial evaluation, isolated end-to-end indirect-injection evaluation, production identity, and durable audit storage.
