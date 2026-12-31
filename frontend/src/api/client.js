@@ -1,5 +1,5 @@
 const API_PREFIX = '/api'
-const REQUEST_TIMEOUT_MS = 180_000
+const REQUEST_TIMEOUT_MS = 280_000
 
 export class ApiError extends Error {
   constructor(message, { status = null, kind = 'network' } = {}) {
