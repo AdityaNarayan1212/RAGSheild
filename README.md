@@ -1,5 +1,7 @@
 # RAGShield
 
+For the container setup and readiness checks, see [Phase 9 deployment preparation](docs/phase-9.md).
+
 RAGShield is a learning project for building and testing a locally run, access-controlled Retrieval-Augmented Generation (RAG) application. The NovaTech assistant answers employee questions from fictional company documents while keeping HR-only material restricted. The project includes a local React interface, an adversarial test console, and backend security regression tests.
 
 ## Current status

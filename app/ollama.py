@@ -21,7 +21,9 @@ def _local_base_url() -> str:
     parsed_url = urlsplit(base_url)
     if (
         parsed_url.scheme != "http"
-        or parsed_url.hostname not in ALLOWED_HOSTS
+        or parsed_url.hostname not in ALLOWED_HOSTS | (
+            {"ollama"} if os.getenv("RAGSHIELD_COMPOSE_NETWORK") == "1" else set()
+        )
         or parsed_url.username
         or parsed_url.password
         or parsed_url.query

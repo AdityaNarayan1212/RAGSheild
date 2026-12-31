@@ -12,6 +12,7 @@ from app.documents import SearchResult, search_documents
 from app.generation import generate_grounded_answer
 from app.ollama import OllamaUnavailable
 from app.rag import SemanticResult, rebuild_index, semantic_search
+from app.deployment import readiness
 
 app = FastAPI(title=APP_TITLE)
 
@@ -24,6 +25,15 @@ class AnswerRequest(BaseModel):
 def health_check() -> dict[str, str]:
     """Report that the API process is responding without exposing host details."""
     return {"status": HEALTH_STATUS}
+
+
+@app.get("/ready")
+def readiness_check() -> dict[str, object]:
+    """Report dependency readiness without exposing configuration or document data."""
+    checks = readiness()
+    if not all(checks.values()):
+        raise HTTPException(status_code=503, detail={"checks": checks})
+    return {"status": "ready", "checks": checks}
 
 
 @app.get("/audit/events")

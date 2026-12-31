@@ -62,6 +62,12 @@ See [docs/phase-8.md](docs/phase-8.md) for endpoint behavior, privacy boundaries
 
 ## Following progress
 
+### Phase 9 — Deployment preparation
+
+**Status:** In review — 2026-12-31
+
+**Delivered:** Compose configuration, container images, dependency readiness endpoint and GitHub Actions checks. See [docs/phase-9.md](docs/phase-9.md) for setup and limits.
+
 - Each phase is kept in its own commit so the GitHub commit history shows what changed at each step.
 - Feature tasks can be tracked as GitHub Issues and grouped by phase with Milestones. Add due dates there when the schedule is known.
 - Update this page when a phase starts, changes scope, or is completed.
