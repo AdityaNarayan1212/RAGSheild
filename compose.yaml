@@ -1,0 +1,29 @@
+services:
+  frontend:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:5173:80"
+    depends_on:
+      - backend
+  backend:
+    build: .
+    environment:
+      RAGSHIELD_EMPLOYEE_TOKEN: ${RAGSHIELD_EMPLOYEE_TOKEN:?Set employee token}
+      RAGSHIELD_HR_TOKEN: ${RAGSHIELD_HR_TOKEN:?Set HR token}
+      RAGSHIELD_COMPOSE_NETWORK: "1"
+      OLLAMA_BASE_URL: http://ollama:11434
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen3:8b}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-nomic-embed-text}
+    volumes:
+      - chroma:/app/data/chroma
+      - audit:/app/logs
+    depends_on:
+      - ollama
+  ollama:
+    image: ollama/ollama:latest
+    volumes:
+      - models:/root/.ollama
+volumes:
+  chroma:
+  audit:
+  models:
